@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>LRU Cache Visualizer</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      text-align: center;
+      padding: 30px;
+    }
+
+    h1 {
+      color: #333;
+    }
+
+    .controls {
+      margin: 20px 0;
+    }
+
+    input {
+      padding: 8px;
+      width: 120px;
+      margin: 5px;
+    }
+
+    button {
+      padding: 8px 15px;
+      background: #333;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #555;
+    }
+
+    .cache-container {
+      display: flex;
+      justify-content: center;
+      margin-top: 30px;
+    }
+
+    .cache-block {
+      width: 60px;
+      height: 60px;
+      margin: 5px;
+      background: #ddd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      border-radius: 6px;
+      transition: 0.3s;
+    }
+
+    .hit {
+      background: #4CAF50;
+      color: white;
+    }
+
+    .miss {
+      background: #f44336;
+      color: white;
+    }
+
+    .status {
+      margin-top: 20px;
+      font-size: 18px;
+      font-weight: bold;
+    }
+
+    .note {
+      margin-top: 10px;
+      color: #555;
+      font-size: 14px;
+    }
+  </style>
+</head>
+
+<body>
+
+  <h1>LRU Cache Visualizer</h1>
+
+  <div class="controls">
+    <input type="number" id="cacheSize" placeholder="Cache Size">
+    <input type="number" id="pageInput" placeholder="Page No">
+    <button onclick="addPage()">Add Page</button>
+  </div>
+
+  <div class="cache-container" id="cache"></div>
+
+  <div class="status" id="status"></div>
+  <div class="note">Left → Least Recently Used | Right → Most Recently Used</div>
+
+  <script>
+    let cache = [];
+    let maxSize = 0;
+
+    function addPage() {
+      const page = document.getElementById("pageInput").value;
+      maxSize = document.getElementById("cacheSize").value;
+
+      if (page === "" || maxSize === "") {
+        alert("Please enter cache size and page number");
+        return;
+      }
+
+      const index = cache.indexOf(page);
+
+      if (index !== -1) {
+        // Cache HIT
+        cache.splice(index, 1);
+        cache.push(page);
+        updateCache("HIT");
+      } else {
+        // Cache MISS
+        if (cache.length >= maxSize) {
+          cache.shift(); // remove LRU
+        }
+        cache.push(page);
+        updateCache("MISS");
+      }
+
+      document.getElementById("pageInput").value = "";
+    }
+
+    function updateCache(result) {
+      const cacheDiv = document.getElementById("cache");
+      cacheDiv.innerHTML = "";
+
+      cache.forEach(item => {
+        const block = document.createElement("div");
+        block.className = "cache-block";
+        block.innerText = item;
+        cacheDiv.appendChild(block);
+      });
+
+      const status = document.getElementById("status");
+      status.innerText = result === "HIT" ? "Cache HIT ✅" : "Cache MISS ❌";
+      status.style.color = result === "HIT" ? "green" : "red";
+    }
+  </script>
+
+</body>
+</html>
